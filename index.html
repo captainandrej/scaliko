@@ -141,6 +141,33 @@
       background: radial-gradient(circle at 50% 48%, rgba(59, 118, 246, 0.22) 0%, rgba(22, 73, 168, 0.08) 55%, transparent 76%);
     }
 
+    @keyframes scalikoSnowfall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(var(--drift, 14px), 50vh, 0) rotate(180deg);
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 14px) * -0.5), 110vh, 0) rotate(360deg);
+      }
+    }
+
+    .snow-flake {
+      position: fixed;
+      top: -12vh;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      background: rgba(22, 73, 168, 0.14);
+      animation: scalikoSnowfall linear infinite;
+      will-change: transform;
+    }
+
+    .dark .snow-flake {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
     input[type="number"].no-spinner::-webkit-inner-spin-button,
     input[type="number"].no-spinner::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -183,8 +210,20 @@
             </g>
           </svg>
         </div>
-        <span class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-zinc-950 dark:text-white">
-          Scaliko
+        <span class="relative inline-flex items-center font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-zinc-950 dark:text-white">
+          <span>Scalik</span>
+          <span class="relative inline-block">
+            <span>o</span>
+            <svg
+              viewBox="0 0 48 40"
+              aria-hidden="true"
+              class="pointer-events-none absolute -top-2.5 -right-2.5 w-5 h-5 sm:w-6 sm:h-6 rotate-[28deg] drop-shadow-xs"
+            >
+              <path d="M8 27 C11 12, 22 6, 36 12 C28 17, 23 22, 21 28 Z" fill="#D92D20" />
+              <rect x="6" y="25" width="17" height="5.5" rx="2.75" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="0.8" />
+              <circle cx="38" cy="13" r="4.2" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="0.8" />
+            </svg>
+          </span>
         </span>
       </a>
 
@@ -234,7 +273,7 @@
           <div id="canvasContainer" class="hidden relative w-full h-full flex items-center justify-center">
             <div
               id="canvasFrame"
-              class="relative shadow-2xl rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/15 checkerboard-bg select-none"
+              class="relative shadow-2xl rounded-xl overflow-hidden ring-1 ring-black/10 dark:ring-white/15 checkerboard-bg select-none cursor-grab active:cursor-grabbing"
             >
               <canvas id="afterCanvas" class="block w-full h-full"></canvas>
 
@@ -263,6 +302,49 @@
                 <span class="hidden sm:inline-block absolute top-3 left-3 px-2 py-0.5 rounded-md bg-[#1649A8]/85 dark:bg-[#3B76F6]/85 text-white font-mono text-[10px] font-semibold uppercase tracking-wider backdrop-blur-xs pointer-events-none">
                   After
                 </span>
+              </div>
+
+              <div id="viewControls" class="hidden absolute bottom-3 right-3 z-20 flex items-center gap-1 p-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-700/80 shadow-md backdrop-blur-md">
+                <button
+                  id="btnZoomToggle"
+                  type="button"
+                  title="Zoom menu"
+                  aria-label="Toggle zoom menu"
+                  aria-expanded="false"
+                  class="w-7 h-7 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4 text-[#1649A8] dark:text-[#4F86F7]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </button>
+                <div id="zoomMenuPanel" class="hidden items-center gap-1">
+                  <button
+                    id="btnZoomOut"
+                    type="button"
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                    class="w-7 h-7 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono text-sm font-bold flex items-center justify-center transition cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <button
+                    id="btnZoomReset"
+                    type="button"
+                    title="Reset view zoom & pan"
+                    class="px-2 h-7 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-mono tabular-nums text-[11px] font-bold transition cursor-pointer"
+                  >
+                    100%
+                  </button>
+                  <button
+                    id="btnZoomIn"
+                    type="button"
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                    class="w-7 h-7 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-mono text-sm font-bold flex items-center justify-center transition cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -564,11 +646,11 @@
     </section>
 
     <section aria-labelledby="about-scaliko-heading">
-      <div class="rounded-3xl bg-white dark:bg-[#10121A] border border-zinc-200/90 dark:border-zinc-800/90 p-6 sm:p-9 shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+      <div class="rounded-3xl bg-white dark:bg-[#10121A] border border-zinc-200/90 dark:border-zinc-800/90 p-6 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-          <div class="lg:col-span-4 flex flex-col items-center justify-center p-6 sm:p-8 relative brand-glow">
-            <div class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center transition-transform duration-300 hover:scale-105">
+          <div class="lg:col-span-5 flex flex-col items-center justify-center p-6 sm:p-8 relative brand-glow">
+            <div class="w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center transition-transform duration-300 hover:scale-105">
               <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible" aria-label="Scaliko standalone logo">
                 <g class="stroke-[#1649A8] dark:stroke-[#4F86F7]" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M42 74 C49 82, 59 76, 56 66 C53 56, 38 56, 35 68 C31 83, 47 96, 63 91 C78 86, 84 72, 81 62 C93 60, 99 51, 94 43 C89 36, 77 38, 69 44 C59 32, 43 24, 37 32 C31 40, 42 54, 57 59" />
@@ -580,18 +662,18 @@
                 </g>
               </svg>
             </div>
-            <span class="mt-3 font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+            <span class="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none text-zinc-950 dark:text-white">
               Scaliko
             </span>
           </div>
 
-          <div class="lg:col-span-8 flex flex-col gap-4">
-            <div>
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="border-b border-zinc-200/80 dark:border-zinc-800/80 pb-4">
               <h2 id="about-scaliko-heading" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
                 About Scaliko
               </h2>
-              <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                Fast browser-based horizontal stretching and exact resolution export for creators and designers.
+              <p class="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Browser-based horizontal stretching and precision canvas scaling with full-resolution export.
               </p>
             </div>
 
@@ -601,7 +683,7 @@
                   Why it was created
                 </h3>
                 <p class="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Created to stretch images horizontally or scale them cleanly to exact widescreen dimensions without opening heavy desktop editors.
+                  Built for quickly stretching images horizontally or fitting them to exact output resolutions like 1920×1080 and 2560×1440 without heavy desktop software.
                 </p>
               </div>
 
@@ -612,11 +694,11 @@
                 <ul class="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 space-y-1.5 leading-relaxed">
                   <li class="flex items-start gap-2">
                     <span class="text-[#1649A8] dark:text-[#4F86F7] font-bold">•</span>
-                    <span>Uniform, Width (X) &amp; Height (Y) modes with live Before/After split.</span>
+                    <span>Uniform, Width (X) and Height (Y) modes with live Before/After split.</span>
                   </li>
                   <li class="flex items-start gap-2">
                     <span class="text-[#1649A8] dark:text-[#4F86F7] font-bold">•</span>
-                    <span>100% client-side Canvas rendering with PNG, JPG &amp; WEBP export.</span>
+                    <span>100% local HTML5 Canvas processing with PNG, JPG and WEBP export.</span>
                   </li>
                 </ul>
               </div>
@@ -712,7 +794,10 @@
         extension: 'png',
         quality: 0.92,
         compareActive: false,
-        compareSplit: 0.5
+        compareSplit: 0.5,
+        viewZoom: 1,
+        viewPanX: 0,
+        viewPanY: 0
       };
 
       const fileInput = document.getElementById('fileInput');
@@ -729,6 +814,12 @@
       const canvasContainer = document.getElementById('canvasContainer');
       const canvasFrame = document.getElementById('canvasFrame');
       const stageTopBar = document.getElementById('stageTopBar');
+      const viewControls = document.getElementById('viewControls');
+      const btnZoomToggle = document.getElementById('btnZoomToggle');
+      const zoomMenuPanel = document.getElementById('zoomMenuPanel');
+      const btnZoomIn = document.getElementById('btnZoomIn');
+      const btnZoomOut = document.getElementById('btnZoomOut');
+      const btnZoomReset = document.getElementById('btnZoomReset');
       const afterCanvas = document.getElementById('afterCanvas');
       const beforeCanvas = document.getElementById('beforeCanvas');
       const afterCtx = afterCanvas.getContext('2d');
@@ -769,62 +860,124 @@
       const btnOpenTerms = document.getElementById('btnOpenTerms');
       const btnOpenNotice = document.getElementById('btnOpenNotice');
       const btnCloseModal = document.getElementById('btnCloseModal');
-
       const toastMessage = document.getElementById('toastMessage');
       const toastText = document.getElementById('toastText');
-      let toastTimer = null;
 
+      let toastTimer = null;
       function showToast(msg) {
+        if (!toastMessage || !toastText) return;
         toastText.textContent = msg;
-        toastMessage.classList.remove('translate-y-20', 'opacity-0');
+        toastMessage.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toastMessage.classList.add('translate-y-0', 'opacity-100');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toastMessage.classList.add('translate-y-20', 'opacity-0');
-        }, 2400);
+          toastMessage.classList.remove('translate-y-0', 'opacity-100');
+          toastMessage.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        }, 2200);
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(Math.round(a));
+        let y = Math.abs(Math.round(b));
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
       }
 
       function formatAspectRatio(w, h) {
-        if (!w || !h) return '1:1';
-        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-        const divisor = gcd(Math.round(w), Math.round(h));
-        const rw = Math.round(w) / divisor;
-        const rh = Math.round(h) / divisor;
-        if (rw <= 64 && rh <= 64) {
-          return `${rw}:${rh}`;
+        const width = Math.max(1, Math.round(Number(w) || 1));
+        const height = Math.max(1, Math.round(Number(h) || 1));
+        const divisor = gcd(width, height);
+        const rw = width / divisor;
+        const rh = height / divisor;
+        if (rw > 64 || rh > 64) {
+          return (width / height).toFixed(2) + ':1';
         }
-        return (w / h).toFixed(2);
+        return `${rw}:${rh}`;
       }
 
-      function clampDimension(val, fallback = 1920) {
-        const num = Math.round(Number(val));
-        if (!Number.isFinite(num) || num <= 0) return fallback;
-        return Math.max(64, Math.min(8192, num));
+      function applyScaleFromSlider(rawVal) {
+        const min = parseFloat(scaleSlider.min) || 20;
+        const max = parseFloat(scaleSlider.max) || 350;
+        const clamped = Math.max(min, Math.min(max, Math.round(Number(rawVal) || 100)));
+        state.scalePercent = clamped;
+        scaleSlider.value = String(clamped);
+        updatePreview();
+      }
+
+      function applyPixelDimensions(rawW, rawH, source) {
+        let w = Math.max(64, Math.min(8192, Math.round(Number(rawW) || state.targetWidth || 1920)));
+        let h = Math.max(64, Math.min(8192, Math.round(Number(rawH) || state.targetHeight || 1080)));
+
+        if (state.lockAspect && state.aspectRatio > 0) {
+          if (source === 'width') {
+            h = Math.max(64, Math.min(8192, Math.round(w / state.aspectRatio)));
+          } else if (source === 'height') {
+            w = Math.max(64, Math.min(8192, Math.round(h * state.aspectRatio)));
+          }
+        } else {
+          state.aspectRatio = w / h;
+        }
+
+        state.targetWidth = w;
+        state.targetHeight = h;
+        inputWidth.value = String(w);
+        inputHeight.value = String(h);
+        updatePreview();
       }
 
       themeToggle.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('scaliko-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
       });
 
-      function renderAfter(ctx, canvasW, canvasH) {
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode || 'uniform';
+          modeButtons.forEach((b) => {
+            const active = b === btn;
+            if (active) {
+              b.classList.add('bg-white', 'dark:bg-zinc-800', 'text-[#1649A8]', 'dark:text-white', 'shadow-xs');
+              b.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+            } else {
+              b.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-[#1649A8]', 'dark:text-white', 'shadow-xs');
+              b.classList.add('text-zinc-600', 'dark:text-zinc-400');
+            }
+          });
+          updatePreview();
+        });
+      });
+
+      function renderAfter(ctx, canvasW, canvasH, applyView = false) {
         ctx.clearRect(0, 0, canvasW, canvasH);
         if (!state.image) return;
 
         const factor = state.scalePercent / 100;
         const imgAspect = state.image.width / state.image.height;
+        const canvasAspect = canvasW / canvasH;
 
-        let drawW = canvasW;
-        let drawH = canvasH;
+        let baseW = canvasW;
+        let baseH = canvasH;
+
+        if (imgAspect > canvasAspect) {
+          baseH = canvasH;
+          baseW = canvasH * imgAspect;
+        } else {
+          baseW = canvasW;
+          baseH = canvasW / imgAspect;
+        }
+
+        let drawW = baseW;
+        let drawH = baseH;
 
         if (state.mode === 'uniform') {
-          const fittedW = canvasH * imgAspect;
-          const fittedH = canvasW / imgAspect;
-          if (fittedW <= canvasW) {
-            drawW = fittedW * factor;
-            drawH = canvasH * factor;
-          } else {
-            drawW = canvasW * factor;
-            drawH = fittedH * factor;
-          }
+          drawW = baseW * factor;
+          drawH = baseH * factor;
         } else if (state.mode === 'width') {
           drawW = canvasW * factor;
           drawH = canvasH;
@@ -837,13 +990,18 @@
         const drawY = (canvasH - drawH) / 2;
 
         ctx.save();
+        if (applyView) {
+          ctx.translate(canvasW / 2 + state.viewPanX * (canvasW / Math.max(1, canvasFrame.clientWidth)), canvasH / 2 + state.viewPanY * (canvasH / Math.max(1, canvasFrame.clientHeight)));
+          ctx.scale(state.viewZoom, state.viewZoom);
+          ctx.translate(-canvasW / 2, -canvasH / 2);
+        }
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(state.image, drawX, drawY, drawW, drawH);
         ctx.restore();
       }
 
-      function renderBefore(ctx, canvasW, canvasH) {
+      function renderBefore(ctx, canvasW, canvasH, applyView = false) {
         ctx.clearRect(0, 0, canvasW, canvasH);
         if (!state.image) return;
 
@@ -863,6 +1021,11 @@
         const drawY = (canvasH - drawH) / 2;
 
         ctx.save();
+        if (applyView) {
+          ctx.translate(canvasW / 2 + state.viewPanX * (canvasW / Math.max(1, canvasFrame.clientWidth)), canvasH / 2 + state.viewPanY * (canvasH / Math.max(1, canvasFrame.clientHeight)));
+          ctx.scale(state.viewZoom, state.viewZoom);
+          ctx.translate(-canvasW / 2, -canvasH / 2);
+        }
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(state.image, drawX, drawY, drawW, drawH);
@@ -926,6 +1089,7 @@
         updateSliderVisuals();
         syncPresetHighlight();
         metaAspectRatio.textContent = formatAspectRatio(state.targetWidth, state.targetHeight);
+        btnZoomReset.textContent = `${Math.round(state.viewZoom * 100)}%`;
 
         if (!state.image) return;
 
@@ -954,56 +1118,104 @@
         beforeCanvas.width = Math.round(cssW * dpr);
         beforeCanvas.height = Math.round(cssH * dpr);
 
-        renderAfter(afterCtx, afterCanvas.width, afterCanvas.height);
+        renderAfter(afterCtx, afterCanvas.width, afterCanvas.height, true);
         if (state.compareActive) {
-          renderBefore(beforeCtx, beforeCanvas.width, beforeCanvas.height);
+          renderBefore(beforeCtx, beforeCanvas.width, beforeCanvas.height, true);
         }
         updateCompareClip();
       }
 
-      function applyScaleFromSlider(percent) {
-        const clamped = Math.max(20, Math.min(350, Math.round(Number(percent) || 100)));
-        state.scalePercent = clamped;
-        scaleSlider.value = clamped;
-        updatePreview();
-      }
+      function setViewZoom(nextZoom, anchorClientX, anchorClientY) {
+        const clamped = Math.max(0.25, Math.min(6, Number(nextZoom) || 1));
+        if (clamped === state.viewZoom) return;
 
-      function applyPixelDimensions(newW, newH, changedAxis) {
-        let w = clampDimension(newW, state.targetWidth);
-        let h = clampDimension(newH, state.targetHeight);
-
-        if (state.lockAspect && state.aspectRatio > 0) {
-          if (changedAxis === 'width') {
-            h = clampDimension(w / state.aspectRatio, h);
-          } else if (changedAxis === 'height') {
-            w = clampDimension(h * state.aspectRatio, w);
-          }
-        } else {
-          state.aspectRatio = w / h;
+        if (typeof anchorClientX === 'number' && typeof anchorClientY === 'number') {
+          const rect = canvasFrame.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2 + state.viewPanX;
+          const cy = rect.top + rect.height / 2 + state.viewPanY;
+          const factor = clamped / state.viewZoom;
+          state.viewPanX = (cx - anchorClientX) * factor + (anchorClientX - (rect.left + rect.width / 2));
+          state.viewPanY = (cy - anchorClientY) * factor + (anchorClientY - (rect.top + rect.height / 2));
         }
 
-        state.targetWidth = w;
-        state.targetHeight = h;
-        inputWidth.value = w;
-        inputHeight.value = h;
+        state.viewZoom = clamped;
         updatePreview();
       }
 
-      modeButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          modeButtons.forEach((b) => {
-            const isSelected = b === btn;
-            if (isSelected) {
-              b.classList.add('bg-white', 'dark:bg-zinc-800', 'text-[#1649A8]', 'dark:text-white', 'shadow-xs');
-              b.classList.remove('text-zinc-600', 'dark:text-zinc-400');
-            } else {
-              b.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-[#1649A8]', 'dark:text-white', 'shadow-xs');
-              b.classList.add('text-zinc-600', 'dark:text-zinc-400');
-            }
-          });
-          updatePreview();
-        });
+      function resetViewTransform() {
+        state.viewZoom = 1;
+        state.viewPanX = 0;
+        state.viewPanY = 0;
+        updatePreview();
+      }
+
+      function setZoomMenuOpen(open) {
+        zoomMenuPanel.classList.toggle('hidden', !open);
+        zoomMenuPanel.classList.toggle('flex', open);
+        btnZoomToggle.setAttribute('aria-expanded', String(open));
+      }
+
+      btnZoomToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !zoomMenuPanel.classList.contains('hidden');
+        setZoomMenuOpen(!isOpen);
+      });
+
+      btnZoomIn.addEventListener('click', () => setViewZoom(state.viewZoom * 1.25));
+      btnZoomOut.addEventListener('click', () => setViewZoom(state.viewZoom / 1.25));
+      btnZoomReset.addEventListener('click', resetViewTransform);
+
+      canvasFrame.addEventListener('wheel', (e) => {
+        if (!state.image) return;
+        e.preventDefault();
+        const zoomStep = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        setViewZoom(state.viewZoom * zoomStep, e.clientX, e.clientY);
+      }, { passive: false });
+
+      let isPanningView = false;
+      let panLastX = 0;
+      let panLastY = 0;
+
+      canvasFrame.addEventListener('mousedown', (e) => {
+        if (!state.image || e.button !== 0) return;
+        if (e.target.closest('#compareDivider') || e.target.closest('#viewControls')) return;
+        isPanningView = true;
+        panLastX = e.clientX;
+        panLastY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isPanningView) return;
+        state.viewPanX += e.clientX - panLastX;
+        state.viewPanY += e.clientY - panLastY;
+        panLastX = e.clientX;
+        panLastY = e.clientY;
+        updatePreview();
+      });
+
+      window.addEventListener('mouseup', () => {
+        isPanningView = false;
+      });
+
+      canvasFrame.addEventListener('touchstart', (e) => {
+        if (!state.image || e.touches.length !== 1) return;
+        if (e.target.closest('#compareDivider') || e.target.closest('#viewControls')) return;
+        isPanningView = true;
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isPanningView || e.touches.length !== 1) return;
+        state.viewPanX += e.touches[0].clientX - panLastX;
+        state.viewPanY += e.touches[0].clientY - panLastY;
+        panLastX = e.touches[0].clientX;
+        panLastY = e.touches[0].clientY;
+        updatePreview();
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        isPanningView = false;
       });
 
       btnLockAspect.addEventListener('click', () => {
@@ -1070,6 +1282,9 @@
       function resetAll() {
         state.mode = 'uniform';
         state.scalePercent = 100;
+        state.viewZoom = 1;
+        state.viewPanX = 0;
+        state.viewPanY = 0;
         scaleSlider.value = 100;
 
         modeButtons.forEach((b) => {
@@ -1105,6 +1320,9 @@
             state.origHeight = img.naturalHeight || img.height;
 
             state.scalePercent = 100;
+            state.viewZoom = 1;
+            state.viewPanX = 0;
+            state.viewPanY = 0;
             scaleSlider.value = 100;
 
             metaFileName.textContent = file.name;
@@ -1114,10 +1332,9 @@
             emptyState.classList.add('hidden');
             canvasContainer.classList.remove('hidden');
             stageTopBar.classList.remove('hidden');
-
+            viewControls.classList.remove('hidden');
             btnDownload.disabled = false;
             btnSaveGallery.disabled = false;
-
             updatePreview();
           };
           img.onerror = () => showToast('Could not read image');
@@ -1139,6 +1356,8 @@
 
         canvasContainer.classList.add('hidden');
         stageTopBar.classList.add('hidden');
+        viewControls.classList.add('hidden');
+        setZoomMenuOpen(false);
         fileMetaBar.classList.add('hidden');
         emptyState.classList.remove('hidden');
 
@@ -1186,7 +1405,7 @@
         if (state.compareActive) {
           compareBtnLabel.textContent = 'Exit Split';
           btnToggleCompare.classList.add('ring-2', 'ring-[#1649A8]', 'dark:ring-[#3B76F6]');
-          renderBefore(beforeCtx, beforeCanvas.width, beforeCanvas.height);
+          renderBefore(beforeCtx, beforeCanvas.width, beforeCanvas.height, true);
         } else {
           compareBtnLabel.textContent = 'Before / After';
           btnToggleCompare.classList.remove('ring-2', 'ring-[#1649A8]', 'dark:ring-[#3B76F6]');
@@ -1275,7 +1494,7 @@
               exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
             }
 
-            renderAfter(exportCtx, exportCanvas.width, exportCanvas.height);
+            renderAfter(exportCtx, exportCanvas.width, exportCanvas.height, false);
 
             const q = state.format === 'image/png' ? undefined : state.quality;
             exportCanvas.toBlob((blob) => {
@@ -1380,6 +1599,39 @@
         updatePreview();
       });
 
+      function initSubtleSnowfall() {
+        if (document.getElementById('scalikoSnowLayer')) return;
+        const layer = document.createElement('div');
+        layer.id = 'scalikoSnowLayer';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.className = 'fixed inset-0 pointer-events-none overflow-hidden z-[1]';
+
+        const count = window.innerWidth < 640 ? 18 : 30;
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snow-flake';
+          const size = 3 + (i % 4) * 1.5;
+          const left = ((i * 37) % 100);
+          const duration = 12 + (i % 7) * 2.5;
+          const delay = -((i * 2.3) % duration);
+          const drift = (i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 4);
+          const opacity = 0.35 + (i % 4) * 0.12;
+
+          flake.style.width = `${size}px`;
+          flake.style.height = `${size}px`;
+          flake.style.left = `${left}%`;
+          flake.style.opacity = String(opacity);
+          flake.style.animationDuration = `${duration}s`;
+          flake.style.animationDelay = `${delay}s`;
+          flake.style.setProperty('--drift', `${drift}px`);
+
+          layer.appendChild(flake);
+        }
+
+        document.body.prepend(layer);
+      }
+
+      initSubtleSnowfall();
       updateSliderVisuals();
       syncPresetHighlight();
     })();
