@@ -965,27 +965,6 @@
         const clamped = Math.max(20, Math.min(350, Math.round(Number(percent) || 100)));
         state.scalePercent = clamped;
         scaleSlider.value = clamped;
-
-        if (state.image) {
-          const factor = clamped / 100;
-          if (state.mode === 'uniform') {
-            const baseW = state.origWidth || 1920;
-            const baseH = state.origHeight || 1080;
-            state.targetWidth = clampDimension(baseW * factor, 1920);
-            state.targetHeight = clampDimension(baseH * factor, 1080);
-          } else if (state.mode === 'width') {
-            const refH = state.targetHeight || state.origHeight || 1080;
-            state.targetWidth = clampDimension(refH * (state.origWidth / (state.origHeight || 1)) * factor, 1920);
-          } else if (state.mode === 'height') {
-            const refW = state.targetWidth || state.origWidth || 1920;
-            state.targetHeight = clampDimension(refW * ((state.origHeight || 1) / (state.origWidth || 1)) * factor, 1080);
-          }
-
-          inputWidth.value = state.targetWidth;
-          inputHeight.value = state.targetHeight;
-          state.aspectRatio = state.targetWidth / state.targetHeight;
-        }
-
         updatePreview();
       }
 
@@ -1007,21 +986,6 @@
         state.targetHeight = h;
         inputWidth.value = w;
         inputHeight.value = h;
-
-        if (state.image && state.origWidth > 0 && state.origHeight > 0) {
-          let computedPct = 100;
-          if (state.mode === 'uniform') {
-            computedPct = Math.round((w / state.origWidth) * 100);
-          } else if (state.mode === 'width') {
-            computedPct = Math.round((w / state.origWidth) * 100);
-          } else if (state.mode === 'height') {
-            computedPct = Math.round((h / state.origHeight) * 100);
-          }
-          const clampedPct = Math.max(20, Math.min(350, computedPct));
-          state.scalePercent = clampedPct;
-          scaleSlider.value = clampedPct;
-        }
-
         updatePreview();
       }
 
@@ -1069,12 +1033,6 @@
           state.aspectRatio = pw / ph;
           inputWidth.value = pw;
           inputHeight.value = ph;
-
-          if (state.image && state.origWidth > 0) {
-            const pct = Math.max(20, Math.min(350, Math.round((pw / state.origWidth) * 100)));
-            state.scalePercent = pct;
-            scaleSlider.value = pct;
-          }
           updatePreview();
         });
       });
@@ -1112,13 +1070,7 @@
       function resetAll() {
         state.mode = 'uniform';
         state.scalePercent = 100;
-        state.targetWidth = state.origWidth || 1920;
-        state.targetHeight = state.origHeight || 1080;
-        state.aspectRatio = state.targetWidth / state.targetHeight;
-
         scaleSlider.value = 100;
-        inputWidth.value = state.targetWidth;
-        inputHeight.value = state.targetHeight;
 
         modeButtons.forEach((b) => {
           const isUniform = b.dataset.mode === 'uniform';
